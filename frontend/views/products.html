@@ -1,0 +1,13 @@
+<section data-resource="products"><p class="eyebrow">STOCKGUARD / WORKSPACE</p><h1 class="page-title">Products</h1><p class="subtitle">Find stock by name or SKU and manage product records.</p><div class="panel"><div class="record-tools"><h2>Records</h2></div>
+<form class="product-filters" data-product-filters hidden>
+    <div class="stock-views" role="group" aria-label="Stock view">
+        <button type="button" data-stock-view="all" aria-pressed="true">All products</button>
+        <button type="button" data-stock-view="low" aria-pressed="false">Low stock</button>
+        <button type="button" data-stock-view="out" aria-pressed="false">Out of stock</button>
+    </div>
+    <div class="inventory-controls">
+        <label>Search by product name or SKU<span class="inventory-search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4" stroke-linecap="round"/></svg><input data-product-query type="search" maxlength="120" autocomplete="off" placeholder="e.g. SG-USB"></span></label>
+        <label>Category<select data-product-category><option value="">All categories</option></select></label>
+        <button class="secondary" data-product-reset type="button">Clear filters</button>
+    </div>
+</form><p class="notice" data-page-status role="status"></p><div class="table-wrap"><table><thead><tr><th scope="col">SKU</th><th scope="col">Product</th><th scope="col">Category</th><th scope="col">Supplier</th><th scope="col">Unit price (EUR)</th><th scope="col">Reorder level</th><th scope="col">Stock</th><th scope="col">Actions</th></tr></thead><tbody data-records></tbody></table></div></div><form class="panel form-panel" data-editor hidden><h2 data-editor-title>New record</h2><div class="form-grid" data-editor-fields></div><p data-editor-error role="alert"></p><button type="submit">Save</button> <button type="button" class="secondary" data-editor-cancel>Cancel</button></form></section>

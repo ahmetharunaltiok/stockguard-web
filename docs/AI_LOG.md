@@ -1,0 +1,14 @@
+# StockGuard AI usage log
+
+## Course Milestone 1 | 2 December 2026
+
+- Tool: ChatGPT/Hermes. Prompt: complete StockGuard against Project Requirements, Milestones and Deadlines.pdf.
+- Found in the earlier AI scaffold: eight declared routes had no templates. The checkout file listing and route list disagreed; added the missing templates.
+- Found in the earlier AI scaffold: an unknown hash stayed on the loading message. The earlier VM test caught it; normalize unknown routes and guard both response and error against stale requests.
+
+### 14 December 2026 update
+
+- Tools used: ChatGPT, Codex and image generation. Prompts summarized from Turkish: use DreamsPOS as a visual reference, design a StockGuard logo and warehouse artwork, improve My profile, add dark mode, back up the current version and prepare a static M1 branch.
+- Codex adapted the interface, sample rows, theme controls, documentation and browser checks. The previous mobile navigation clipped the last visible item at 393 pixels. Screenshots exposed it and the navigation now wraps into a grid.
+- In dark mode, the out-of-stock badge inherited the warning color. A mobile screenshot exposed the CSS specificity issue. The combined stock-low.stock-out selector restores the distinct red style.
+- The sample roles and exchange rates illustrate planned features. They do not provide access control or live quotes.
