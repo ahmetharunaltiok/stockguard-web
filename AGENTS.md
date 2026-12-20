@@ -149,3 +149,6 @@ Use MySQL, PDO prepared statements and reusable DAO classes. Keep database crede
 
 ## Milestone 3 - Business Logic and REST API
 Use FlightPHP for routing. Routes delegate to services for validation and business logic. Services communicate with DAOs. Maintain OpenAPI documentation and restrict M3 access to localhost.
+
+## Milestone 4 - Authentication and Integration
+Use JWT authentication, role-based authorization, request logging and centralized error handling. Protect restricted routes with middleware. Never expose credentials or password hashes. Connect frontend views to backend services.

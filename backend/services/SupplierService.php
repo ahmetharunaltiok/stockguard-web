@@ -6,7 +6,7 @@ final class SupplierService extends ResourceService
     protected function normalize(array $data, ?array $existing): array
     {
         $data += $existing ?? [];
-        $phone = $data['phone'] ?? '';
+        $phone = array_key_exists('phone', $data) ? $data['phone'] : '';
         if (!is_string($phone) || strlen($phone) > 40) throw new ApiError(400, 'Invalid telephone number.');
         return ['name' => Input::text($data, 'name', 100), 'email' => Input::email($data), 'phone' => trim($phone)];
     }

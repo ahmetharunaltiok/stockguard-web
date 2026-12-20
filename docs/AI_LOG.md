@@ -22,3 +22,8 @@
 - Tool: ChatGPT / Codex
 - Assistance: FlightPHP routing, service layer, CRUD endpoints, OpenAPI documentation and Frankfurter currency API integration.
 - Review: Checked DAO compatibility and dependency configuration. Runtime verification remains pending.
+
+## Milestone 4 - Authentication and Integration
+- Tool: ChatGPT / Codex
+- Assistance: JWT authentication, role middleware, request logging, error handling and frontend API integration.
+- Review: Included password-change session invalidation and access control corrections. Runtime verification of the assembled submission remains pending.

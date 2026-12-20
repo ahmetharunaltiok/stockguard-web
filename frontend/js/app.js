@@ -9,7 +9,7 @@ const config = {
     movements: {fields:[field("product_id","Product",{source:"products",immutable:true}),field("direction","Direction",{options:[["in","Incoming"],["out","Outgoing"]]}),field("quantity","Quantity",{type:"number",min:1,max:1000000})],columns:["product_id","direction","quantity","user_id"]},
     users: {fields:[field("name","Name",{max:100}),field("email","Email",{type:"email",max:254}),field("role","Role",{options:[["staff","Staff"],["admin","Admin"]]}),field("password","Password",{type:"password",minLength:8,max:72,optionalOnEdit:true})],columns:["name","email","role"]},
 };
-let user = signedOut.has(location.hash.slice(1)) ? null : Preview.users[0];
+let user = null;
 let nav = null;
 let nextNotice = "";
 const appView = () => document.getElementById("app");
@@ -32,13 +32,8 @@ function updateShell(page) {
         link.classList.toggle("active", key === page);
         if (key === page) link.setAttribute("aria-current","page"); else link.removeAttribute("aria-current");
     });
-    document.body.classList.toggle("guest", !user);
-    document.querySelector(".avatar").textContent = user?.name?.trim().slice(0,1).toUpperCase() || "";
-    document.querySelector(".demo-badge").dataset.role = user?.role || "";
-    document.querySelector("#find input").value = "";
-    window.scrollTo(0,0);
     const badge = document.querySelector(".demo-badge");
-    badge.textContent = user ? user.name : "Signed out";
+    badge.textContent = user ? user.role + " · " + user.name : "Signed out";
     document.getElementById("logout").hidden = !user;
 }
 function pageNotice(text) {
@@ -57,13 +52,14 @@ async function loadPage() {
     app.setAttribute("aria-busy","true");
 
     try {
-        if (!signedOut.has(page) && !user) return go("login", nextNotice);
+        if (!signedOut.has(page) && !StockGuardApi.hasToken()) return go("login", nextNotice);
+        if (!user && StockGuardApi.hasToken()) user = await StockGuardApi.request("me",{signal});
         if (signal.aborted) return;
         if (user && signedOut.has(page)) return go("dashboard");
         updateShell(page);
-        const markup = await loadTemplate(page, signal);
+        const markup = await StockGuardApi.template(page, signal);
         if (signal.aborted) return;
-        app.innerHTML = markup; // Only fixed, local HTML templates; sample text is appended safely below.
+        app.innerHTML = markup; // Only fixed, local HTML templates; API text is appended safely below.
         app.tabIndex = -1;
         app.focus({preventScroll:true});
         if (signedOut.has(page)) initAuth(page, signal);
@@ -76,59 +72,33 @@ async function loadPage() {
         if (!signal.aborted) app.removeAttribute("aria-busy");
     }
 }
-async function loadTemplate(page, signal) {
-    const response = await fetch("views/" + page + ".html", {signal});
-    if (!response.ok) throw Error("Could not load this page.");
-    return response.text();
-}
 function initAuth(page, signal) {
     const form = document.querySelector("[data-auth]");
     const status = form.querySelector("[data-form-error]");
     status.textContent = nextNotice;
-    status.classList.add("success");
     nextNotice = "";
-    form.addEventListener("submit", event => {
+    form.addEventListener("submit", async event => {
         event.preventDefault();
-        if (page === "register") return go("login","Registration preview complete. Choose a role.");
-        user = Preview.users.find(item => item.role === form.elements.role.value);
-        go("dashboard");
-    },{signal});
+        const button = event.submitter || form.querySelector("button");
+        if (button.disabled || !form.reportValidity()) return;
+        button.disabled = true;
+        status.textContent = "";
+        try {
+            const data = Object.fromEntries(new FormData(form));
+            const result = await StockGuardApi.request("auth/" + page, {method:"POST",data,signed:false,signal});
+            if (page === "register") return go("login","Account created. Sign in to continue.");
+            StockGuardApi.setToken(result.token);
+            user = result.user;
+            go("dashboard");
+        } catch (error) { if (!signal.aborted) status.textContent = error.message; }
+        finally { button.disabled = false; }
+    });
 }
 function initProfile() {
-    const panel = document.querySelector("[data-profile]");
-    const admin = user.role === "admin";
-    panel.querySelector("[data-name]").textContent = user.name;
-    panel.querySelector("[data-email]").textContent = user.email;
-    panel.querySelector("[data-role]").textContent = admin ? "Administrator" : "Staff";
-    panel.querySelector(".portrait").textContent = user.name.trim().split(/\s+/u)
-        .slice(0,2).map(part => [...part][0]).join("").toUpperCase();
-    const rights = admin ? Array(4).fill("Manage") : ["View","View","View & add","No access"];
-    panel.querySelectorAll("dd").forEach((node,i) => node.textContent = rights[i]);
-    panel.querySelector("[data-manage]").hidden = !admin;
-    appearance.render();
+    const container = document.querySelector("[data-profile]");
+    container.replaceChildren(element("h2",user.name),element("p",user.email),element("p","Role: " + user.role));
 }
-async function showRecent(signal) {
-    const list = document.querySelector("#recent");
-    try {
-        const [rows, products] = await Promise.all(["movements","products"].map(path => Preview.request(path,{signal})));
-        if (signal.aborted) return;
-        const names = new Map(products.map(p => [String(p.id),p.name]));
-        if (!rows.length) list.append(element("li","No stock movements recorded yet."));
-        for (const row of rows.sort((a,b)=>Number(b.id)-Number(a.id)).slice(0,5)) {
-            const incoming = row.direction === "in";
-            const line = element("li",null,{class:"row"});
-            const info = element("span",names.get(String(row.product_id)) || "Product #"+row.product_id);
-            info.append(element("small",row.created_at || "Movement #"+row.id));
-            line.append(info, element("b",(incoming ? "Incoming +" : "Outgoing −")+row.quantity,{class:incoming?"positive":"outgoing"}));
-            list.append(line);
-        }
-    } catch (error) { if (!signal.aborted) list.textContent = error.message; }
-}
-
 async function initDashboard(signal) {
-    document.querySelector("#today").textContent = new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-    document.querySelector("#welcome").textContent = "Welcome back, " + user.name + ".";
-    showRecent(signal);
     const target = document.querySelector("[data-currency-result]");
     const form = document.querySelector("[data-currency]");
     form.addEventListener("submit", async event => {
@@ -136,17 +106,17 @@ async function initDashboard(signal) {
         const button = event.submitter || form.querySelector("button");
         if (button.disabled || !form.reportValidity()) return;
         button.disabled = true;
-        target.textContent = "Calculating…";
+        target.textContent = "Looking up the rate…";
         try {
             const query = new URLSearchParams(new FormData(form));
-            const fx = await Preview.request("currency?" + query, {signal});
-            if (!signal.aborted) target.textContent = formatCurrency(fx.amount,"EUR") + " ≈ " + formatCurrency(fx.converted,fx.target) + " · " + fx.date;
+            const fx = await StockGuardApi.request("currency?" + query, {signal});
+            if (!signal.aborted) target.textContent = formatCurrency(fx.amount,"EUR") + " ≈ " + formatCurrency(fx.converted,fx.target) + " · rate date: " + fx.date;
         } catch (error) { if (!signal.aborted) target.textContent = error.message; }
         finally { button.disabled = false; }
     });
     const status = document.querySelector("[data-dashboard-status]");
     try {
-        const dashboard = await Preview.request("dashboard",{signal});
+        const dashboard = await StockGuardApi.request("dashboard",{signal});
         if (signal.aborted) return;
         document.querySelectorAll("[data-stat]").forEach(item => item.textContent = dashboard[item.dataset.stat]);
         const total = Number(dashboard.products);
@@ -155,17 +125,7 @@ async function initDashboard(signal) {
         if (meter) {
             meter.max = Math.max(1, total);
             meter.value = healthy;
-            const out = dashboard.alerts.filter(item => Number(item.stock) === 0).length;
-            const ring = document.querySelector("#ring");
-            ring.style.setProperty("--ok",total ? healthy*100/total+"%" : "0%");
-            ring.style.setProperty("--low",total ? (total-out)*100/total+"%" : "0%");
-            if (!total) ring.style.background = "#edf1f5";
-            ring.firstChild.textContent = total ? Math.round(healthy*100/total)+"%" : "—";
-            for (const [label,count] of [["In stock",healthy],["Low stock",total-healthy-out],["Out of stock",out]]) {
-                const row = element("div",label);
-                row.append(element("b",count));
-                document.querySelector("#key").append(row);
-            }
+            meter.hidden = total === 0;
             document.querySelector("[data-health-caption]").textContent = total
                 ? healthy + " of " + total + " products above reorder level"
                 : "Stock health appears once products are added.";
@@ -232,7 +192,7 @@ async function initResource(page, signal) {
         }
     }
     if (filters) {
-        query.value = exactSku || initial.get("q") || "";
+        if (exactSku) query.value = exactSku;
         syncProductView();
         query.addEventListener("input", () => {
             if (exactSku) { exactSku = ""; syncProductView(); }
@@ -297,7 +257,7 @@ async function initResource(page, signal) {
     async function loadRecords(message = "") {
         status.textContent = "Loading records…";
         const sources = [...new Set(schema.fields.map(item => item.source).filter(Boolean))];
-        const results = await Promise.all([page,...sources].map(name => Preview.request(name,{signal})));
+        const results = await Promise.all([page,...sources].map(name => StockGuardApi.request(name,{signal})));
         if (signal.aborted) return;
         lookups = Object.fromEntries(sources.map((name,index) => [name,results[index+1]]));
         records = results[0];
@@ -346,7 +306,7 @@ async function initResource(page, signal) {
                     if (saving || remove.disabled || !window.confirm("Delete this record?")) return;
                     saving = true;
                     remove.disabled = true;
-                    try { await Preview.request(page + "/" + row.id,{method:"DELETE",signal}); await loadRecords("Record deleted."); }
+                    try { await StockGuardApi.request(page + "/" + row.id,{method:"DELETE",signal}); await loadRecords("Record deleted."); }
                     catch (error) { if (!signal.aborted) status.textContent = error.message; }
                     finally { saving = false; remove.disabled = false; }
                 });
@@ -365,32 +325,29 @@ async function initResource(page, signal) {
     form.querySelector("[data-editor-cancel]").addEventListener("click",() => { if (!saving) form.hidden = true; });
     form.addEventListener("submit",async event => {
         event.preventDefault();
-        if (saving) return;
-        const data = StockGuardValidation.payload(form);
-        if (!data) return;
+        if (saving || !form.reportValidity()) return;
         saving = true;
         errorText.textContent = "";
         const button = form.querySelector("[type=submit]");
         button.disabled = true;
+        const data = Object.fromEntries(new FormData(form));
         if (editing && data.password === "") delete data.password;
         try {
-            await Preview.request(page + (editing ? "/" + editing : ""),{method:editing ? "PUT" : "POST",data,signal});
+            await StockGuardApi.request(page + (editing ? "/" + editing : ""),{method:editing ? "PUT" : "POST",data,signal});
             form.hidden = true;
             await loadRecords("Record saved.");
         } catch (error) {
             if (!signal.aborted) (form.hidden ? status : errorText).textContent = error.message;
         } finally { saving = false; button.disabled = false; }
     });
-    try {
-        await loadRecords();
-        if (!signal.aborted && allowedCreate && initial.get("new") === "1") {
-            history.replaceState(null,"","#"+page);
-            openEditor();
-        }
-    }
+    try { await loadRecords(); }
     catch (error) { if (!signal.aborted) { status.textContent = error.message; newButton.hidden = true; } }
 }
-document.addEventListener("input", StockGuardValidation.clear);
+window.addEventListener("stockguard:session-expired", () => {
+    user = null;
+    updateShell("login");
+    go("login","Session expired. Sign in again.");
+});
 window.addEventListener("hashchange",loadPage);
 window.addEventListener("DOMContentLoaded",() => {
     document.querySelector(".skip-link").addEventListener("click", event => {
@@ -399,21 +356,10 @@ window.addEventListener("DOMContentLoaded",() => {
         appView().scrollIntoView({block:"start"});
     });
     document.getElementById("logout").addEventListener("click",() => {
+        StockGuardApi.setToken("");
         user = null;
         updateShell("login");
         go("login","Signed out.");
     });
     loadPage();
-});
-
-const searchForm = document.querySelector("#find");
-searchForm.addEventListener("submit",event => {
-    event.preventDefault();
-    go("products?" + new URLSearchParams({q:searchForm.querySelector("input").value.trim()}));
-});
-document.addEventListener("keydown",event => {
-    if (event.key === "/" && user && !event.target.matches("input,select,textarea") && !event.ctrlKey && !event.altKey) {
-        event.preventDefault();
-        searchForm.querySelector("input").focus();
-    }
 });

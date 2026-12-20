@@ -12,7 +12,7 @@ final class ProductService extends ResourceService
             'sku' => strtoupper(Input::text($d, 'sku', 40)), 'name' => Input::text($d, 'name', 120),
             'category_id' => Input::int($d['category_id'] ?? null), 'supplier_id' => Input::int($d['supplier_id'] ?? null),
             'unit_price' => Input::amount($d['unit_price'] ?? null, 99999999.99),
-            'reorder_level' => Input::int($d['reorder_level'] ?? 0, 0, 1000000),
+            'reorder_level' => Input::int(array_key_exists('reorder_level', $d) ? $d['reorder_level'] : 0, 0, 1000000),
         ];
     }
     public function all(): array

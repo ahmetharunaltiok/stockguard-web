@@ -5,7 +5,8 @@
     "php": ">=8.2",
     "ext-pdo": "*",
     "ext-curl": "*",
-    "flightphp/core": "^3.19"
+    "flightphp/core": "^3.19",
+    "firebase/php-jwt": "^7.2"
   },
   "autoload": {
     "psr-4": {

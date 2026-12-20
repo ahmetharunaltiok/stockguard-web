@@ -5,7 +5,7 @@ final class Log
 {
     public static function write(string $level, string $event, array $fields = []): void
     {
-        $path = dirname(__DIR__) . '/logs';
+        $path = getenv('STOCKGUARD_LOG_DIR') ?: dirname(__DIR__) . '/logs';
         if (!is_dir($path) && !@mkdir($path, 0750, true) && !is_dir($path)) {
             error_log('StockGuard cannot create its log directory.');
             return;

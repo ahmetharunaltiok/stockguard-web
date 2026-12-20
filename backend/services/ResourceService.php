@@ -16,7 +16,14 @@ abstract class ResourceService
     public function create(array $data): array { return $this->one($this->dao->create($this->normalize($data, null))); }
     public function update(int $id, array $data): array
     {
-        $this->dao->update($id, $this->normalize($data, $this->require($id)));
+        $fields = $this->normalize($data, $this->require($id));
+        $writable = $fields;
+        if (isset($fields['password_hash'])) {
+            unset($writable['password_hash']);
+            $writable['password'] = true;
+        }
+        if (!array_intersect_key($data, $writable)) throw new ApiError(400, 'Provide a field to update.');
+        $this->dao->update($id, $fields);
         return $this->one($id);
     }
     public function delete(int $id): void

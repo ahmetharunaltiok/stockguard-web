@@ -44,3 +44,11 @@ The dashboard currency estimate shows a fixed EUR example. The planned FlightPHP
 - Copy backend/config/config.example.php to backend/config/config.php and configure database credentials.
 - Swagger UI: backend/swagger.html
 - External API: Frankfurter currency exchange rates.
+
+## Milestone 4 - Authentication and Integration
+- JWT authentication and password hashing.
+- Admin and Staff role-based authorization.
+- Request logging and centralized error handling.
+- Connected frontend with REST API integration.
+- Configure a private JWT secret of at least 32 bytes in backend/config/config.php.
+- Application logs are stored in backend/logs/.

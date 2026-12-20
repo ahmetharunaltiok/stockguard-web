@@ -11,8 +11,8 @@ final class CurrencyService
         $target = Input::one($query['target'] ?? null, ['USD','GBP','CHF','TRY']);
         $destination = rtrim($this->endpoint, '/') . '/EUR/' . $target;
         Log::write('info', 'currency_call', ['base' => 'EUR', 'target' => $target]);
-        $handle = curl_init($destination);
         try {
+            $handle = curl_init($destination);
             curl_setopt_array($handle, [
                 CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 2, CURLOPT_TIMEOUT => 4,
                 CURLOPT_PROTOCOLS_STR => 'HTTPS', CURLOPT_HTTPHEADER => ['Accept: application/json'],
@@ -20,7 +20,12 @@ final class CurrencyService
             $body = curl_exec($handle);
             $status = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
             $data = $body === false ? null : json_decode($body, true);
-            if ($status !== 200 || !isset($data['rate'], $data['date']) || !is_numeric($data['rate']) || (float)$data['rate'] <= 0) {
+            $date = $data['date'] ?? null;
+            $rate = $data['rate'] ?? null;
+            if ($status !== 200 || ($data['base'] ?? null) !== 'EUR' || ($data['quote'] ?? null) !== $target
+                || !is_string($date) || !preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $date, $parts)
+                || !checkdate((int)$parts[2], (int)$parts[3], (int)$parts[1])
+                || !is_numeric($rate) || (float)$rate <= 0 || !is_finite((float)$amount * (float)$rate)) {
                 throw new \RuntimeException('Unexpected provider response');
             }
             return ['amount' => $amount, 'base' => 'EUR', 'target' => $target, 'rate' => (float)$data['rate'],
