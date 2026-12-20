@@ -17,3 +17,8 @@
 - Tool: ChatGPT / Codex
 - Assistance: Database schema design, PDO DAO implementation, prepared statements and SQL sample data.
 - Review: Identified missing SQL export and direct DAO queries. Prepared corrected files for submission.
+
+## Milestone 3 - Business Logic and REST API
+- Tool: ChatGPT / Codex
+- Assistance: FlightPHP routing, service layer, CRUD endpoints, OpenAPI documentation and Frankfurter currency API integration.
+- Review: Checked DAO compatibility and dependency configuration. Runtime verification remains pending.
