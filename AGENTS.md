@@ -143,3 +143,6 @@ The repository must maintain an updated README.md and docs/AI_LOG.md.
 ## Course checkpoint M1
 
 Use HTML, CSS and vanilla JS. Keep all sample data in frontend/js/preview.js. Load only local templates, preserve hash navigation and both themes. No database, server code, real accounts or external requests in this checkpoint. Treat the backend technology and security requirements above as plans for later branches. Update docs/ERD.md if the planned entities change.
+
+## Milestone 2 - Database and DAO Layer
+Use MySQL, PDO prepared statements and reusable DAO classes. Keep database credentials outside version control. Maintain foreign key integrity.
