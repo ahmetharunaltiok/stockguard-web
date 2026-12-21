@@ -1,21 +1,28 @@
 <section class="workspace-dashboard">
-<header class="hero"><p id="today"></p><h1>Dashboard</h1><p id="welcome"></p></header>
-<p class="dashboard-status" data-dashboard-status role="status"></p>
-<div class="stats-grid" aria-label="Inventory totals">
-        <article class="stat-card"><span class="metric-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8v9l9 5 9-5V8z M3 8l9 5 9-5 M12 13v9 M7.5 5.5l9 5"/></svg></span><p><a href="#products">Products</a></p><strong data-stat="products">—</strong></article>
-<article class="stat-card"><span class="metric-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h7l2 2h9v10H3z"/></svg></span><p><a href="#categories">Categories</a></p><strong data-stat="categories">—</strong></article>
-<article class="stat-card"><span class="metric-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v11H2z M14 10h4l4 4v3h-8z M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M18 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/></svg></span><p><a href="#suppliers">Suppliers</a></p><strong data-stat="suppliers">—</strong></article>
-<article class="stat-card stat-alert"><span class="metric-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z M12 9v4m0 3h.01"/></svg></span><p><a href="#products?stock=low">Low stock</a></p><strong data-stat="low_stock">—</strong></article>
+    <header class="dashboard-hero">
+        <div class="hero-copy">
+    <p class="eyebrow hero-kicker"><span></span> INVENTORY / OVERVIEW</p>
+    <h1 class="page-title">Dashboard</h1>
+    <p>See what needs attention and get straight to your inventory.</p>
+    <div class="dashboard-actions"><a class="button hero-button" href="#products">Browse products <span aria-hidden="true">&#8599;</span></a><a class="hero-subaction" href="#movements">Stock movements <span aria-hidden="true">&#8594;</span></a></div>
+</div>
+        <img class="hero-art" src="assets/warehouse-scene.svg" width="560" height="310" alt="">
+    </header>
+    <p class="dashboard-status" data-dashboard-status role="status"></p>
+    <div class="stats-grid" aria-label="Inventory totals">
+        <article class="stat-card"><span class="metric-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8v9l9 5 9-5V8z M3 8l9 5 9-5 M12 13v9 M7.5 5.5l9 5"/></svg></span><p>Products</p><strong data-stat="products">—</strong></article>
+<article class="stat-card"><span class="metric-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h7l2 2h9v10H3z"/></svg></span><p>Categories</p><strong data-stat="categories">—</strong></article>
+<article class="stat-card"><span class="metric-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v11H2z M14 10h4l4 4v3h-8z M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M18 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/></svg></span><p>Suppliers</p><strong data-stat="suppliers">—</strong></article>
+<article class="stat-card stat-alert"><span class="metric-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z M12 9v4m0 3h.01"/></svg></span><p>Low stock</p><strong data-stat="low_stock">—</strong></article>
     </div>
-
-<div class="dashboard-grid">
-<section class="panel"><div class="row"><h2>Low-stock products</h2><a href="#products?stock=low">View all →</a></div>
-<ul data-alerts></ul><p data-alert-more hidden></p></section>
-<section class="panel"><h2>Stock health</h2><div data-health hidden>
-<div id="ring"><strong></strong></div><div id="key"></div>
-<meter hidden data-health-meter></meter></div><p data-health-caption></p></section>
-<section class="panel"><div class="row"><h2>Recent movements</h2><a href="#movements">View all →</a></div><ul id="recent"></ul></section>
-<section class="panel"><h2>Currency estimate</h2><small>Frankfurter API preview · Fixed sample rates</small><form class="currency-form" data-currency><label>Amount (EUR)<input name="amount" type="number" required min="0.01" max="1000000" step="0.01" value="1"></label><label>Currency<select name="target"><option>USD</option><option>GBP</option><option>CHF</option><option>TRY</option></select></label><button type="submit">Convert</button></form>
+    <section class="health-strip" aria-label="Stock health" data-health hidden>
+        <div><p class="eyebrow">STOCK HEALTH</p><p class="health-caption" data-health-caption></p></div>
+        <meter min="0" max="1" value="0" aria-label="Products above reorder level" data-health-meter hidden></meter>
+    </section>
+    <div class="dashboard-grid">
+        <section class="panel dashboard-panel"><div class="section-label"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z M12 9v4m0 3h.01"/></svg><span>INVENTORY ALERTS</span></div><h2>Low-stock products</h2><p>At or below reorder level. Open any item to review its record.</p><ul class="alert-list" data-alerts></ul><p class="alert-more" data-alert-more hidden></p><a class="panel-link" href="#products?stock=low">See all low-stock products <span aria-hidden="true">→</span></a></section>
+        <section class="panel dashboard-panel"><div class="section-label"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h16m-4-4 4 4-4 4 M21 16H5m4-4-4 4 4 4"/></svg><span>EXCHANGE RATES</span></div><h2>Currency estimate</h2><p>Convert an amount in EUR using the latest available reference rate.</p>
+            <form class="currency-form" data-currency><label>Amount (EUR)<input name="amount" type="number" required min="0.01" max="1000000" step="0.01" value="1"></label><label>Currency<select name="target"><option>USD</option><option>GBP</option><option>CHF</option><option>TRY</option></select></label><button type="submit">Convert</button></form>
             <output data-currency-result aria-live="polite"></output>
         </section>
     </div>

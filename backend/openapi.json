@@ -1,0 +1,1758 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "StockGuard API",
+    "version": "0.4.0"
+  },
+  "servers": [
+    {
+      "url": "./"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Check service health",
+        "responses": {
+          "200": {
+            "description": "Running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/dashboard": {
+      "get": {
+        "summary": "Inventory totals and low-stock items",
+        "responses": {
+          "200": {
+            "description": "Totals and alerts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "products": {
+                      "type": "integer"
+                    },
+                    "categories": {
+                      "type": "integer"
+                    },
+                    "suppliers": {
+                      "type": "integer"
+                    },
+                    "low_stock": {
+                      "type": "integer"
+                    },
+                    "alerts": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Product"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      }
+    },
+    "/currency": {
+      "get": {
+        "summary": "Convert a EUR amount using Frankfurter",
+        "description": "Requires a bearer token. The backend requests a dated EUR rate over HTTPS without a provider API key. Connection timeout is 2 seconds and total timeout is 4 seconds. A timeout, unavailable provider or invalid rate response returns 503. Inventory remains available.",
+        "parameters": [
+          {
+            "name": "amount",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "minimum": 0.01,
+              "multipleOf": 0.01,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "USD",
+                "GBP",
+                "CHF",
+                "TRY"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dated estimate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "amount": {
+                      "type": "string"
+                    },
+                    "base": {
+                      "type": "string"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "rate": {
+                      "type": "number"
+                    },
+                    "converted": {
+                      "type": "number"
+                    },
+                    "date": {
+                      "type": "string",
+                      "format": "date"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503ExternalAPIunavailable"
+          }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "summary": "List users",
+        "responses": {
+          "200": {
+            "description": "Records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/User"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403Administratorrolerequired"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a user (admin only)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403Administratorrolerequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404Notfound"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      }
+    },
+    "/users/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read User",
+        "responses": {
+          "200": {
+            "description": "Record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403Administratorrolerequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404Notfound"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      },
+      "put": {
+        "summary": "Update User",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403Administratorrolerequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404Notfound"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete User",
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403Administratorrolerequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404Notfound"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      }
+    },
+    "/categories": {
+      "get": {
+        "summary": "List categories",
+        "responses": {
+          "200": {
+            "description": "Records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Category"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Category",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Category"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403Administratorrolerequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404Notfound"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      }
+    },
+    "/categories/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read Category",
+        "responses": {
+          "200": {
+            "description": "Record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Category"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404Notfound"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      },
+      "put": {
+        "summary": "Update Category",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Category"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403Administratorrolerequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404Notfound"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Category",
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403Administratorrolerequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404Notfound"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      }
+    },
+    "/suppliers": {
+      "get": {
+        "summary": "List suppliers",
+        "responses": {
+          "200": {
+            "description": "Records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Supplier"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Supplier",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Supplier"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403Administratorrolerequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404Notfound"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      }
+    },
+    "/suppliers/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read Supplier",
+        "responses": {
+          "200": {
+            "description": "Record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Supplier"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404Notfound"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      },
+      "put": {
+        "summary": "Update Supplier",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Supplier"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403Administratorrolerequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404Notfound"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Supplier",
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403Administratorrolerequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404Notfound"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      }
+    },
+    "/products": {
+      "get": {
+        "summary": "List products",
+        "responses": {
+          "200": {
+            "description": "Records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Product"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Product",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403Administratorrolerequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404Notfound"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      }
+    },
+    "/products/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read Product",
+        "responses": {
+          "200": {
+            "description": "Record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404Notfound"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      },
+      "put": {
+        "summary": "Update Product",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403Administratorrolerequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404Notfound"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Product",
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403Administratorrolerequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404Notfound"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      }
+    },
+    "/movements": {
+      "get": {
+        "summary": "List movements",
+        "responses": {
+          "200": {
+            "description": "Records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Movement"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Movement",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MovementInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Movement"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404Notfound"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      }
+    },
+    "/movements/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read Movement",
+        "responses": {
+          "200": {
+            "description": "Record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Movement"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404Notfound"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      },
+      "put": {
+        "summary": "Update Movement",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MovementUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Movement"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403Administratorrolerequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404Notfound"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Movement",
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidrequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403Administratorrolerequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404Notfound"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "500": {
+            "$ref": "#/components/responses/R500Internalerror"
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 254
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true,
+                    "minLength": 8,
+                    "maxLength": 72
+                  }
+                },
+                "required": [
+                  "name",
+                  "email",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidinput"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409Duplicaterelatedrecordorstockconstraint"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Sign in and receive a one-hour JWT",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true,
+                    "minLength": 8,
+                    "maxLength": 72
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string"
+                    },
+                    "user": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/R400Invalidinput"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401Invalidemailorpassword"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503Authenticationunavailable"
+          }
+        },
+        "description": "A password change invalidates existing tokens. Sign in again to obtain a new token."
+      }
+    },
+    "/me": {
+      "get": {
+        "summary": "Signed-in profile",
+        "responses": {
+          "200": {
+            "description": "Profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/R401MissinginvalidorexpiredJWT"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "staff"
+            ]
+          }
+        }
+      },
+      "UserInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "password"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "staff"
+            ]
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "maxLength": 72,
+            "writeOnly": true
+          }
+        }
+      },
+      "UserUpdate": {
+        "type": "object",
+        "minProperties": 1,
+        "description": "Supply at least one editable field. Omitted fields keep their current values.",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "staff"
+            ]
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "maxLength": 72,
+            "writeOnly": true
+          }
+        }
+      },
+      "Category": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CategoryInput": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CategoryUpdate": {
+        "type": "object",
+        "minProperties": 1,
+        "description": "Supply at least one editable field. Omitted fields keep their current values.",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "Supplier": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "phone": {
+            "type": "string"
+          }
+        }
+      },
+      "SupplierInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "email"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "phone": {
+            "type": "string"
+          }
+        }
+      },
+      "SupplierUpdate": {
+        "type": "object",
+        "minProperties": 1,
+        "description": "Supply at least one editable field. Omitted fields keep their current values.",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "phone": {
+            "type": "string"
+          }
+        }
+      },
+      "Product": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category_id": {
+            "type": "integer"
+          },
+          "supplier_id": {
+            "type": "integer"
+          },
+          "unit_price": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]{2}$"
+          },
+          "reorder_level": {
+            "type": "integer"
+          },
+          "stock": {
+            "type": "integer"
+          }
+        }
+      },
+      "ProductInput": {
+        "type": "object",
+        "required": [
+          "sku",
+          "name",
+          "category_id",
+          "supplier_id",
+          "unit_price"
+        ],
+        "properties": {
+          "sku": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category_id": {
+            "type": "integer"
+          },
+          "supplier_id": {
+            "type": "integer"
+          },
+          "unit_price": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]{2}$"
+          },
+          "reorder_level": {
+            "type": "integer"
+          }
+        }
+      },
+      "ProductUpdate": {
+        "type": "object",
+        "minProperties": 1,
+        "description": "Supply at least one editable field. Omitted fields keep their current values.",
+        "properties": {
+          "sku": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category_id": {
+            "type": "integer"
+          },
+          "supplier_id": {
+            "type": "integer"
+          },
+          "unit_price": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]{2}$"
+          },
+          "reorder_level": {
+            "type": "integer"
+          }
+        }
+      },
+      "Movement": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "product_id": {
+            "type": "integer"
+          },
+          "user_id": {
+            "type": "integer"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "in",
+              "out"
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "created_at": {
+            "type": "string"
+          }
+        }
+      },
+      "MovementInput": {
+        "type": "object",
+        "required": [
+          "product_id",
+          "direction",
+          "quantity"
+        ],
+        "properties": {
+          "product_id": {
+            "type": "integer"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "in",
+              "out"
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "MovementUpdate": {
+        "type": "object",
+        "minProperties": 1,
+        "description": "Supply at least one editable field. Omitted fields keep their current values.",
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "in",
+              "out"
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "responses": {
+      "R401MissinginvalidorexpiredJWT": {
+        "description": "Missing, invalid or expired JWT",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "R500Internalerror": {
+        "description": "Internal error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "R400Invalidrequest": {
+        "description": "Invalid request",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "R503ExternalAPIunavailable": {
+        "description": "External API unavailable",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "R403Administratorrolerequired": {
+        "description": "Administrator role required",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "R404Notfound": {
+        "description": "Not found",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "R409Duplicaterelatedrecordorstockconstraint": {
+        "description": "Duplicate, related record or stock constraint",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "R400Invalidinput": {
+        "description": "Invalid input",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "R401Invalidemailorpassword": {
+        "description": "Invalid email or password",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "R503Authenticationunavailable": {
+        "description": "Authentication unavailable",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "UnsupportedMediaType": {
+        "description": "Content-Type must be application/json.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
+}

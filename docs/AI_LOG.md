@@ -12,3 +12,18 @@
 - Codex adapted the interface, sample rows, theme controls, documentation and browser checks. The previous mobile navigation clipped the last visible item at 393 pixels. Screenshots exposed it and the navigation now wraps into a grid.
 - In dark mode, the out-of-stock badge inherited the warning color. A mobile screenshot exposed the CSS specificity issue. The combined stock-low.stock-out selector restores the distinct red style.
 - The sample roles and exchange rates illustrate planned features. They do not provide access control or live quotes.
+
+## Milestone 2 - Database and DAO Layer
+- Tool: ChatGPT / Codex
+- Assistance: Database schema design, PDO DAO implementation, prepared statements and SQL sample data.
+- Review: Identified missing SQL export and direct DAO queries. Prepared corrected files for submission.
+
+## Milestone 3 - Business Logic and REST API
+- Tool: ChatGPT / Codex
+- Assistance: FlightPHP routing, service layer, CRUD endpoints, OpenAPI documentation and Frankfurter currency API integration.
+- Review: Checked DAO compatibility and dependency configuration. Runtime verification remains pending.
+
+## Milestone 4 - Authentication and Integration
+- Tool: ChatGPT / Codex
+- Assistance: JWT authentication, role middleware, request logging, error handling and frontend API integration.
+- Review: Included password-change session invalidation and access control corrections. Runtime verification of the assembled submission remains pending.

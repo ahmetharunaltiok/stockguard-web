@@ -143,3 +143,12 @@ The repository must maintain an updated README.md and docs/AI_LOG.md.
 ## Course checkpoint M1
 
 Use HTML, CSS and vanilla JS. Keep all sample data in frontend/js/preview.js. Load only local templates, preserve hash navigation and both themes. No database, server code, real accounts or external requests in this checkpoint. Treat the backend technology and security requirements above as plans for later branches. Update docs/ERD.md if the planned entities change.
+
+## Milestone 2 - Database and DAO Layer
+Use MySQL, PDO prepared statements and reusable DAO classes. Keep database credentials outside version control. Maintain foreign key integrity.
+
+## Milestone 3 - Business Logic and REST API
+Use FlightPHP for routing. Routes delegate to services for validation and business logic. Services communicate with DAOs. Maintain OpenAPI documentation and restrict M3 access to localhost.
+
+## Milestone 4 - Authentication and Integration
+Use JWT authentication, role-based authorization, request logging and centralized error handling. Protect restricted routes with middleware. Never expose credentials or password hashes. Connect frontend views to backend services.

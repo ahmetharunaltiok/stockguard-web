@@ -36,3 +36,19 @@ The [draft ERD](docs/ERD.md) shows five entities. A category and a supplier can 
 The dashboard currency estimate shows a fixed EUR example. The planned FlightPHP service will retrieve Frankfurter rates for USD, GBP, CHF and TRY. Inventory will remain usable if rate retrieval fails. MySQL/PDO, SQL import instructions, configuration, Swagger, JWT, test accounts and a public deployment URL are deferred to later milestones.
 
 [AI usage log](docs/AI_LOG.md) · [Project guidelines](AGENTS.md)
+
+## Milestone 3 - REST API
+- PHP 8.2+, MySQL, Composer and FlightPHP.
+- Run composer install inside the backend directory.
+- Import database/stockguard-m2-export.sql into an empty database.
+- Copy backend/config/config.example.php to backend/config/config.php and configure database credentials.
+- Swagger UI: backend/swagger.html
+- External API: Frankfurter currency exchange rates.
+
+## Milestone 4 - Authentication and Integration
+- JWT authentication and password hashing.
+- Admin and Staff role-based authorization.
+- Request logging and centralized error handling.
+- Connected frontend with REST API integration.
+- Configure a private JWT secret of at least 32 bytes in backend/config/config.php.
+- Application logs are stored in backend/logs/.
